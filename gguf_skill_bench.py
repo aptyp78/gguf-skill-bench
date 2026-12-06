@@ -2811,7 +2811,17 @@ def _needle_norm(s):
 
 def _needle_eq(got, want):
     g, w = _needle_norm(got), _needle_norm(want)
-    return bool(g) and (g == w or g.replace(" ", "") == w.replace(" ", ""))
+    if not g:
+        return False
+    if g == w or g.replace(" ", "") == w.replace(" ", ""):
+        return True
+    # T-050: модели извлекают число верно, но опускают единицу («41» vs «41 мс»,
+    # «18430» vs «18430 рублей») — факт найден, принимаем числовую форму,
+    # если числовое ядро эталона совпадает и единиц в ответе нет.
+    wn = re.match(r"^(\d+(?:[.,]\d+)?)\s*\S+$", w)
+    if wn and re.match(r"^\d+(?:[.,]\d+)?$", g):
+        return g.replace(",", ".") == wn.group(1).replace(",", ".")
+    return False
 
 
 NEEDLE_TASKS = [
