@@ -983,7 +983,13 @@ def _lines_doc(n, sections=True, topic=None):
     # пройти на good — disc=0 был дефектом фикстуры, не модели.
     head = "# Title\n"
     if sections:
-        head += "## Установка\nИнструкции по установке.\n## Использование\nПримеры использования.\n"
+        # T-050: модели пишут verify под английские заголовки (## Installation/## Usage) —
+        # промпт не задаёт язык заголовков; good-фикстур содержит оба варианта,
+        # чтобы корректная verify-команда проходила на good при любом языке.
+        head += ("## Installation\nИнструкции по установке.\n"
+                 "## Usage\nПримеры использования.\n"
+                 "## Установка\nСм. Installation.\n"
+                 "## Использование\nСм. Usage.\n")
     used = head.count("\n")
     word = ("line %d" if not topic else topic + " note %d")
     return head + "".join((word + "\n") % i for i in range(max(0, n - used)))
