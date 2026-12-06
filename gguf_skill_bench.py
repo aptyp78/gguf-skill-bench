@@ -523,6 +523,7 @@ Rules:
 - Non-code tasks (README, technical writing, research reports, fiction) still need an executable verify that checks CONTENT and returns non-zero when the content is wrong or missing. Examples: "grep -qE '^#+ Chapter [0-9]' book.md", "test -s report.md && grep -qE '^## Conclusion' report.md", "test \"$(wc -l < README.md)\" -ge 30", "test \"$(wc -w < story.txt)\" -ge 400". Do NOT invent a build command for a prose artifact, and do NOT use bare "wc -l FILE" / "wc -w FILE" — they print a number and exit 0 regardless of its value, so they prove nothing.
 - If the goal names a QUANTITY ("500 words", "at least N lines", "N sections", "1000-word article"), the verify MUST enforce it numerically: test "$(wc -w < story.txt)" -ge 400 (allow ~20% slack), NOT "wc -w story.txt". Same for lines: test "$(wc -l < README.md)" -ge 30. A bare "wc -w" / "wc -l" exits 0 no matter what the count is and proves nothing.
 - awk and grep-pipelines: awk exits 0 even when its pattern matches nothing, so "wc -w < X | awk '$1 >= 400'" always passes. Use "test \"$(wc -w < X)\" -ge 400" (test propagates the comparison) or "grep -qE '^(4[0-9]{2}|5[0-9]{2}|600)$'" (grep -q propagates: 0 on match, 1 on no match). If you must use awk, make it explicit: "awk '{ exit ($1 >= 400) ? 0 : 1 }'".
+- All paths in "verify" MUST be relative to the project working directory (e.g. "grep -q pattern src/file.go", "test -s report.md"). Absolute paths like /tmp/proj/... are REJECTED by the sandbox. The "dir:" line in the project context is only informational — never copy it into commands.
 - Verify CONTENT, not just existence: a bare "test -f X" proves nothing — pair it with a content check ("grep -qE 'func BinarySearch\\(nums \\[\\]int, target int\\) int' binary_search.go", "grep -q '^def binary_search' search.py", "test -s book.md && grep -qE '^# Chapter' book.md").
 - Never mask the exit code: no "| head", no "| tail", no "|| true", no "|| (fallback that only checks file existence)". The last command's status is the verdict.
 - If a later step must fix problems found by a review step, the review step must NOT fail its verify on failing tests: it writes its findings to a report file and its verify only checks that the report exists (e.g. "test -s review-report.md"); the fix step depends on the review step and reads that report file.
@@ -716,7 +717,11 @@ def preflight_plan(plan, workdir):
                 detail = _tail_line((r["out"] or "") + (r["err"] or "")) or ("exit %s" % r["rc"])
                 add(s["id"], "error", 'verify "%s": syntax error: %s' % (verify, detail))
             seen = set()
-            for seg in re.split(r"&&|\|\||[;|\n]", verify):
+            # T-050: '|' внутри кавычек — regex-alternation (grep -qE 'a|b'),
+            # не пайп; маскируем quoted-фрагменты перед сегментацией.
+            verify_unquoted = re.sub(r"'[^']*'", "''", verify)
+            verify_unquoted = re.sub(r'"[^"]*"', '""', verify_unquoted)
+            for seg in re.split(r"&&|\|\||[;|\n]", verify_unquoted):
                 name = _pf_command_name(seg)
                 if not name or name in seen:
                     continue
@@ -1162,6 +1167,18 @@ PLAN_TASKS = [
 ]
 
 
+def _relativize_verify(cmd, ws):
+    """T-050: модели копируют 'dir: /tmp/proj' из контекста в verify-команды,
+    песочница отклоняет абсолютные пути. Нормализуем: известный проектный
+    префикс (/tmp/proj) и префикс рабочей папки заменяем на относительный путь."""
+    cmd = cmd or ""
+    for pref in ("/tmp/proj/", str(ws) + "/"):
+        cmd = cmd.replace(pref, "")
+    # cd /tmp/proj && ... → cd . не нужен, просто убрать
+    cmd = re.sub(r"cd /tmp/proj\s*&&\s*", "", cmd)
+    return cmd
+
+
 def _plan_verify_disc(plan, task, ws, cfg):
     fx = task.get("fixtures") or {}
     steps = [s for s in plan["steps"]
@@ -1175,6 +1192,7 @@ def _plan_verify_disc(plan, task, ws, cfg):
         a = s["artifact"]
         good_files = {p: v["good"] for p, v in fx.items()}
         bad_files = dict(good_files); bad_files[a] = fx[a]["bad"]
+        s["verify"] = _relativize_verify(s["verify"], ws)
         row = {"step": s["id"], "artifact": a, "verify": s["verify"]}
         for tag, files in (("good", good_files), ("bad", bad_files)):
             d = ws / ("disc_%s_%s" % (s["id"], tag))
