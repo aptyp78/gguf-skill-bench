@@ -1194,7 +1194,7 @@ PLAN_TASKS = [
                 "artifacts": ["design.md", "calc.go", "README.md"]},
      "fixtures": {
          "go.mod": {"good": _P_GO_MOD, "bad": _P_GO_MOD},
-         "design.md": {"good": "# Design\n## API\nAdd(a,b) returns sum.\n## Примеры\nAdd(2,3) == 5\nAdd(0,0) == 0\nAdd(-1,1) == 0\n## Ограничения\nint only\n## Тесты\ngo test ./...\n", "bad": ""},
+         "design.md": {"good": "# Design\n## API\nAdd(a,b) returns sum.\nСигнатура:\n```go\npackage calc\nfunc Add(a, b int) int\n```\n## Примеры\nAdd(2,3) == 5\nAdd(0,0) == 0\nAdd(-1,1) == 0\n## Ограничения\nint only\n## Тесты\ngo test ./...\n", "bad": ""},
          "calc.go": {"good": _P_CALC_GOOD, "bad": _P_CALC_STUB},
          "README.md": {"good": _lines_doc(32, topic="Add"), "bad": _lines_doc(3)}}},
 ]
