@@ -961,6 +961,9 @@ VERIFY_HDR = (
     "Go: \"go test ./...\" exits 0 even when the package has NO test files. If the goal "
     "requires tests to EXIST and pass, also check presence, e.g. "
     "\"ls *_test.go >/dev/null 2>&1 && go test ./...\" or \"grep -l 'func Test' *_test.go >/dev/null && go test ./...\".\n"
+    "All paths MUST be relative to the working directory; absolute paths (e.g. /tmp/...) "
+    "are REJECTED by the sandbox. If you need a scratch file, create it in the current "
+    "directory (e.g. > .tests.txt), never in /tmp.\n"
 )
 
 _V_GO_MOD = "module verifyfx\ngo 1.21\n"
