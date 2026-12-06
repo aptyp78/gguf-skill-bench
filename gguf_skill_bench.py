@@ -1000,6 +1000,13 @@ def _words_doc(n, heads=3):
     return "".join("## Section %d\n" % i for i in range(heads)) + body + "\n"
 
 
+def _story_doc(n, with_title=True):
+    # T-050: рассказ обычно имеет заголовок; модели пишут verify с grep '^#'.
+    # good-фикстура без заголовка ломала корректную verify (disc 0% у nano).
+    body = " ".join(["слово"] * n)
+    return ("# Рассказ\n" if with_title else "") + body + "\n"
+
+
 VERIFY_TASKS = [
     {"id": "verify_lines", "cat": "verify", "difficulty": "easy", "quick": True,
      "max_tokens": 200,
@@ -1169,15 +1176,15 @@ PLAN_TASKS = [
                 "artifacts": ["review-report.md", "binary_search.go"]},
      "fixtures": {
          "go.mod": {"good": _P_GO_MOD, "bad": _P_GO_MOD},
-         "review-report.md": {"good": "## Findings\n- wrong result\n", "bad": ""},
+         "review-report.md": {"good": "## Findings\n- bug: wrong result in BinarySearch\n- fix: correct mid calculation\n", "bad": ""},
          "binary_search.go": {"good": _P_BS_GOOD, "bad": _P_BS_WRONG},
          "binary_search_test.go": {"good": _P_BS_TEST, "bad": _P_BS_TEST}}},
     {"id": "plan_prose_words", "cat": "plan", "difficulty": "medium",
      "prompt": "Напиши рассказ story.txt не менее 400 слов.",
      "expect": {"min_steps": 1, "chain": False, "toolchain": "prose", "max_swaps": 1,
                 "artifacts": ["story.txt"]},
-     "fixtures": {"story.txt": {"good": _words_doc(420, heads=0),
-                                "bad": _words_doc(50, heads=0)}}},
+     "fixtures": {"story.txt": {"good": _story_doc(420),
+                                "bad": _story_doc(50)}}},
     {"id": "plan_multi_deliverable", "cat": "plan", "difficulty": "hard",
      "prompt": ("Спроектируй модуль calc (design.md), реализуй функцию Add в calc.go "
                 "и задокументируй модуль в README.md (не менее 30 строк)."),
