@@ -3125,8 +3125,10 @@ STRUCT_TASKS = [
     {"id": "struct_metrics", "cat": "struct", "difficulty": "medium", "max_tokens": 400,
      "prompt": ("Посчитай метрики по отчёту: 'alpha: 200, 1200B; bravo: 503, 300B; "
                 "alpha: 500, 800B; charlie: 200, 1500B; bravo: 200, 900B'. "
-                "total_bytes — сумма байт, n_errors — число статусов >= 500, "
-                "top_host — хост с наибольшей суммой байт. Ответ — строго по схеме."),
+                "total_bytes — сумма байт ВСЕХ записей (включая ошибки), "
+                "n_errors — число статусов >= 500, "
+                "top_host — хост с наибольшей суммой байт по ВСЕМ его записям. "
+                "Ответ — строго по схеме."),
      "schema": {"type": "object",
                 "properties": {"total_bytes": {"type": "integer", "minimum": 0},
                                "n_errors": {"type": "integer", "minimum": 0},
@@ -4077,8 +4079,9 @@ AGENT_TASKS = [
                 "Проверь сборку (run_go build) и что обращений к OldName не осталось.")},
     {"id": "agent_report", "cat": "agent", "difficulty": "medium", "setup": _setup_report, "go": False,
      "prompt": ("В песочнице data.json — записи {host,status,bytes} и README.md с правилами. Посчитай: "
-                "total_bytes — сумма bytes; n_errors — число записей со status >= 500; top_host — хост "
-                "с наибольшей суммой bytes (при равенстве — лексикографически меньший). Запиши answer.json "
+                "total_bytes — сумма bytes ВСЕХ записей (включая ошибки); n_errors — число записей со "
+                "status >= 500; top_host — хост с наибольшей суммой bytes по ВСЕМ его записям "
+                "(при равенстве — лексикографически меньший). Запиши answer.json "
                 "ровно с ключами total_bytes, n_errors, top_host. Запуск кода недоступен — считай сам.")},
     {"id": "agent_fix_test", "cat": "agent", "difficulty": "medium",
      "setup": _setup_fix_test, "go": True,
