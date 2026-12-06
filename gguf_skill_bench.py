@@ -2217,8 +2217,11 @@ def race_available():
 
 
 def go_env(ws, cache, cgo=False):
+    # T-050: GOPATH/GOCACHE/HOME обязаны быть абсолютными — go отказывается
+    # работать с относительным GOPATH ("GOPATH entry is relative").
+    ws = Path(ws).resolve(); cache = Path(cache).resolve()
     return {"GOFLAGS": "-mod=mod", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local",
-            "GOCACHE": str(cache), "GOPATH": str(Path(ws) / ".gopath"), "HOME": str(ws),
+            "GOCACHE": str(cache), "GOPATH": str(ws / ".gopath"), "HOME": str(ws),
             "CGO_ENABLED": "1" if cgo else "0", "GO111MODULE": "on"}
 
 
