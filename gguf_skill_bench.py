@@ -897,8 +897,12 @@ def _safe_static(cmd, depth=0):
     inner = re.findall(r"\$\((.*?)\)", cmd, re.S) + re.findall(r"`([^`]*)`", cmd)
     outer = re.sub(r"\$\(.*?\)", " ", cmd, flags=re.S)
     outer = re.sub(r"`[^`]*`", " ", outer)
-    outer = re.sub(r"'[^']*'", " ", outer)
-    outer = re.sub(r'"[^"]*"', " ", outer)
+    outer = re.sub(r"'[^']*'", "''", outer)
+    outer = re.sub(r'"[^"]*"', '""', outer)
+    # T-050: '2>&1' — редирект fd, не пайп/разделитель; маскируем до сегментации,
+    # иначе '1' попадает в позицию команды ("command not allowed: 1").
+    outer = re.sub(r"\d*>&\d+", " ", outer)
+    outer = re.sub(r"\d*>>?\s*\S+", " ", outer)
     for seg in re.split(r"&&|\|\||[;|&\n]", outer):
         f = seg.split()
         if not f:
