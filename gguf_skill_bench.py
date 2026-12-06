@@ -924,7 +924,9 @@ def safe_sh(cmd, cwd, shim, timeout=15, extra_env=None, fsize_mb=8, cpu_s=10):
     why = _safe_static(cmd)
     if why:
         return {"rc": -1, "out": "", "err": why, "timeout": False, "rejected": why}
-    e = {"PATH": str(shim), "HOME": str(cwd), "LC_ALL": "C", "LANG": "C",
+    # T-050: LC_ALL=C ломает многобайтовые bracket-выражения grep ([Уу] по
+    # кириллице в C-локали = байты, не символы) — UTF-8 локаль обязательна.
+    e = {"PATH": str(shim), "HOME": str(cwd), "LC_ALL": "C.UTF-8", "LANG": "C.UTF-8",
          "TMPDIR": str(cwd)}
     if extra_env:
         e.update(extra_env)
