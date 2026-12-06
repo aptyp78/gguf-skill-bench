@@ -63,9 +63,9 @@ config snippet to paste into your llama-runner config.
 # full run against a model directory (general capability analysis)
 ./gguf_skill_bench.py ~/GGUF
 
-# quick run, custom server args, labelled results
+# quick run, custom server args
 LLAMA_EXTRA_ARGS="-c 32768 --parallel 1 --reasoning off" \
-./gguf_skill_bench.py ~/GGUF --quick --label "run A"
+./gguf_skill_bench.py ~/GGUF --quick
 
 # general run over several dirs, capped at 3 models
 ./gguf_skill_bench.py ~/GGUF ~/more-models --quick --limit 3
@@ -91,8 +91,9 @@ LLAMA_EXTRA_ARGS="-c 32768 --parallel 1 --reasoning off" \
 | `step` | One-shot execution: prior-context, retry, artifact, summary | grader |
 | `ru` | Quality of Russian-language text | grader |
 
-Categories are filtered with `--only` (comma list of names or task ids) and
-`--only-difficulty` (`easy,medium,hard`).
+A subset of tasks can be run with `--quick` (tasks marked quick only).
+Per-category or per-task filtering is not implemented yet; use `--quick` to
+reduce the run, or select tasks by editing the built-in task list.
 
 ## Modes
 
