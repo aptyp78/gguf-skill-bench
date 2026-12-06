@@ -1626,7 +1626,10 @@ def _ru_grade_style(s):
     items = re.findall(r"(?m)^\s*([123])[.)]\s+(.+)$", s)
     ok3 = (len(items) == 3 and [n for n, _ in items] == ["1", "2", "3"]
            and len(lines) == 3)
-    verbs = ok3 and all(re.match(r"^[А-ЯЁ][а-яё]*(?:йте|ьте|ите|й|и|ь)$", t.split()[0])
+    # T-050: первое слово может нести запятую («Проверь, доступен ли…») —
+    # пунктуация после глагола не нарушает требование «начинается с глагола».
+    verbs = ok3 and all(re.match(r"^[А-ЯЁ][а-яё]*(?:йте|ьте|ите|й|и|ь)[,;:]?$",
+                                 t.split()[0])
                         for _, t in items)
     return {
         "items3": ok3,
