@@ -2223,8 +2223,13 @@ def go_env(ws, cache, cgo=False):
     # T-050: GOPATH/GOCACHE/HOME обязаны быть абсолютными — go отказывается
     # работать с относительным GOPATH ("GOPATH entry is relative").
     ws = Path(ws).resolve(); cache = Path(cache).resolve()
+    # T-050: safe_sh ставит TMPDIR=ws; если ws совпадает с TMPDIR, go считает
+    # каталог "system temp root" и игнорирует go.mod (golang.org/issue/26708).
+    # Поднимаем TMPDIR на уровень выше ws — модуль снова находится.
+    gotmp = ws / ".gotmp"; gotmp.mkdir(exist_ok=True)
     return {"GOFLAGS": "-mod=mod", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local",
             "GOCACHE": str(cache), "GOPATH": str(ws / ".gopath"), "HOME": str(ws),
+            "TMPDIR": str(ws.parent), "GOTMPDIR": str(gotmp),
             "CGO_ENABLED": "1" if cgo else "0", "GO111MODULE": "on"}
 
 
