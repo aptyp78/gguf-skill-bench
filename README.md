@@ -92,8 +92,9 @@ LLAMA_EXTRA_ARGS="-c 32768 --parallel 1 --reasoning off" \
 | `ru` | Quality of Russian-language text | grader |
 
 A subset of tasks can be run with `--quick` (tasks marked quick only).
-Per-category or per-task filtering is not implemented yet; use `--quick` to
-reduce the run, or select tasks by editing the built-in task list.
+Per-category and per-task filtering is available via `--cat` and `--task`
+(both repeatable), e.g. `--cat needle` or `--task needle_128k --task go_hello`.
+Exact task-ids come from `--list-tasks`; unknown ids/categories fail fast.
 
 ## Modes
 
@@ -141,6 +142,8 @@ Every flag has an environment-variable override (see `--help`). Highlights:
 | `--bench-bin` | `llama-bench` | `llama-bench` binary |
 | `--ngl-ladder` | `999 64 48 40 32 24 16 8 0` | GPU-layer ladder to try |
 | `--quick` | off | run only tasks marked `quick` |
+| `--task` | – | run only the given task id(s), repeatable (see `--list-tasks`) |
+| `--cat` | – | run only the given category(ies), repeatable |
 | `--limit` | `0` | cap on number of models (`0` = all) |
 | `--resume` | off | reuse completed models from `results.json` |
 

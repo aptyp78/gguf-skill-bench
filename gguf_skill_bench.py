@@ -25,12 +25,17 @@ gguf_skill_bench.py — анализ возможностей GGUF-моделе�
 ./gguf_skill_bench.py ~/GGUF --reasoning on --reasoning-budget 4096
 LLAMA_EXTRA_ARGS="-c 32768 --parallel 1 --reasoning off" ./gguf_skill_bench.py ~/GGUF
 """
-import argparse, datetime, hashlib, json, os, platform, re, shlex, shutil, signal, socket
+import argparse, atexit, datetime, errno, hashlib, json, os, platform, re, shlex, shutil, signal, socket
 import statistics, struct, subprocess, sys, tempfile, textwrap, time, urllib.error, urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "1.2"
+# Дисциплина версий (ISSUES #5): если диф тронул TASKS/FIXTURES/промпты/грейдеры —
+# VERSION обязательна к bump'у. Автоматизация через self-test не сделана (решение):
+# эпохи прогонов различает script_sha в fingerprint (ISSUES #2), а VERSION —
+# декларативная метка для человека. 1.3: --task/--cat-фильтр, calls_detail в
+# agent-транскриптах, script_sha/git_sha в fingerprint/env, port-lease, sandbox-snapshot.
+VERSION = "1.3"
 CATEGORIES = ("go", "html", "agent", "needle", "struct", "tools", "plan", "verify", "step", "ru")
 SKIP_STATUSES = {"skip"}
 INFRA_STATUSES = {"infra_error", "error"}
@@ -246,6 +251,70 @@ def port_busy(port):
         s.close()
 
 
+def lease_path(port):
+    return Path(tempfile.gettempdir()) / ("gguf-skill-bench.port-%d.lock" % port)
+
+
+def _pid_alive(pid):
+    try:
+        os.kill(int(pid), 0)
+        return True
+    except OSError as e:
+        return e.errno != errno.ESRCH
+
+
+def acquire_port_lease(port):
+    """Lock-файл на порт с pid+argv (ISSUES #4): два одновременных прогона не
+    делят один --port. Возвращает (path, None) при успехе либо (None, info
+    живого владельца). Stale-лок (мёртвый pid или битый JSON) вытесняется."""
+    p = lease_path(port)
+    if p.exists():
+        try:
+            info = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            info = None
+        if isinstance(info, dict) and info.get("pid") and _pid_alive(info["pid"]):
+            return None, info
+        try:
+            p.unlink()
+        except OSError:
+            pass
+    payload = {"pid": os.getpid(), "port": port, "argv": list(sys.argv),
+               "time": datetime.datetime.now().astimezone().isoformat(timespec="seconds")}
+    try:
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, p)
+        return p, None
+    except OSError as e:
+        return None, {"pid": "?", "argv": ["ошибка записи лока: %s" % e]}
+
+
+def release_port_lease(path):
+    if not path:
+        return
+    try:
+        info = json.loads(Path(path).read_text(encoding="utf-8"))
+        if info.get("pid") == os.getpid():
+            Path(path).unlink()
+    except Exception:
+        pass
+
+
+def pick_free_port(tries=10):
+    """Свободный порт через bind(('', 0)) — для --port 0 (ISSUES #4)."""
+    for _ in range(tries):
+        s = socket.socket()
+        try:
+            s.bind(("", 0))
+            return s.getsockname()[1]
+        except OSError:
+            continue
+        finally:
+            s.close()
+    return 0
+
+
 def mean_std(xs):
     xs = [float(x) for x in xs if x is not None]
     if not xs:
@@ -275,7 +344,9 @@ def collect_env(cfg):
                          "--no-webui", "--alias", "<name>"] + cfg.server_args,
          "bench_bin": cfg.bench_bin or "",
          "runner_config": str(cfg.runner_config) if cfg.runner_config else "",
-         "profile": cfg.profile or "", "gpu": "", "driver": ""}
+         "profile": cfg.profile or "", "gpu": "", "driver": "",
+         "script_sha": script_sha()}
+    e.update(git_info())
     if shutil.which("nvidia-smi"):
         r = run_cmd(["nvidia-smi", "--query-gpu=name,driver_version",
                      "--format=csv,noheader"], timeout=10)
@@ -2253,7 +2324,9 @@ def go_env(ws, cache, cgo=False):
     return {"GOFLAGS": "-mod=mod", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local",
             "GOCACHE": str(cache), "GOPATH": str(ws / ".gopath"), "HOME": str(ws),
             "TMPDIR": str(ws.parent), "GOTMPDIR": str(gotmp),
-            "CGO_ENABLED": "1" if cgo else "0", "GO111MODULE": "on"}
+            # ISSUES #3: go-телеметрия пишет в $HOME/Library/... — без этого
+            # флага мусор попадает в снапшот final_files артефактов прогона.
+            "GOTELEMETRY": "off", "CGO_ENABLED": "1" if cgo else "0", "GO111MODULE": "on"}
 
 
 def go_module(ws, files):
@@ -3842,6 +3915,18 @@ def prune_messages(msgs, keep_last=6):
     return changed
 
 
+CALL_FIELD_CAP = 2048
+
+
+def _trunc_field(v):
+    """Поле для calls_detail (ISSUES #1): ~2 КБ; длинные значения сохраняют
+    голову И хвост — у run_go важен и rc, и итог stdout/тестов."""
+    s = json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else str(v)
+    if len(s) <= CALL_FIELD_CAP:
+        return s
+    return s[:1400] + "…[%d симв.]…" % len(s) + s[-500:]
+
+
 def run_agent(chat, task, sb, cfg, system=None, user=None, tools=None,
               protocol=None, listing=True, finish_on_text=False):
     base_user = user if user is not None else task["prompt"]
@@ -3886,13 +3971,15 @@ def run_agent(chat, task, sb, cfg, system=None, user=None, tools=None,
             trunc_steps += 1
         if (r.get("content") or "").strip():
             final_text = r["content"]
-        transcript.append({"step": steps, "content": r["content"][:1200],
-                           "finish": r.get("finish", ""),
-                           "calls": [(tc.get("function") or {}).get("name")
-                                     for tc in r["tool_calls"]]})
+        entry = {"step": steps, "content": r["content"][:1200],
+                 "finish": r.get("finish", ""),
+                 "calls": [(tc.get("function") or {}).get("name")
+                           for tc in r["tool_calls"]]}
+        transcript.append(entry)
         if use_tools and r["tool_calls"]:
             msgs.append({"role": "assistant", "content": r["content"] or "",
                          "tool_calls": r["tool_calls"]})
+            details = []
             for tc in r["tool_calls"]:
                 f = tc.get("function") or {}
                 a = _json_loads_lenient(f.get("arguments") or "{}")
@@ -3906,8 +3993,14 @@ def run_agent(chat, task, sb, cfg, system=None, user=None, tools=None,
                     res = sb.exec_tool(name, a if isinstance(a, dict) else {})
                 if not res["ok"]:
                     invalid += 1
+                # ISSUES #1: фиксируем аргументы и результаты — цепочка
+                # «генерация → преобразование» должна быть видна в транскрипте.
+                details.append({"name": name, "args": _trunc_field(a),
+                                "result": _trunc_field(res)})
                 msgs.append({"role": "tool", "tool_call_id": tc.get("id") or f.get("name") or "call",
                              "content": json.dumps(res, ensure_ascii=False)})
+            if details:
+                entry["calls_detail"] = details
             ctx_control(r.get("usage"))
             if finished:
                 break
@@ -3936,6 +4029,10 @@ def run_agent(chat, task, sb, cfg, system=None, user=None, tools=None,
         res = sb.exec_tool(act["tool"], act["args"] if isinstance(act["args"], dict) else {})
         if not res["ok"]:
             invalid += 1
+        # ISSUES #1: то же звено «генерация → преобразование» для JSON-протокола.
+        entry["calls_detail"] = [{"name": act["tool"],
+                                  "args": _trunc_field(act["args"] if isinstance(act["args"], dict) else {}),
+                                  "result": _trunc_field(res)}]
         msgs += [{"role": "assistant", "content": r["content"] or ""},
                  {"role": "user", "content": json.dumps(res, ensure_ascii=False)}]
         ctx_control(r.get("usage"))
@@ -4168,8 +4265,16 @@ def infra_result(task, detail):
 
 
 def _transcript_files(root, cap=4000, max_files=200):
+    """Снапшот файлов песочницы для транскрипта (ISSUES #3).
+    Строго в пределах workspace: relpath от root, без '..'; симлинк — только
+    если цель внутри ws, иначе пропуск; системные каталоги go-телеметрии
+    (Library/) в артефакты не попадают."""
     out = {}
     root = Path(root)
+    try:
+        root_res = root.resolve()
+    except OSError:
+        return out
     try:
         paths = sorted(p for p in root.rglob("*") if p.is_file())
     except OSError:
@@ -4179,6 +4284,14 @@ def _transcript_files(root, cap=4000, max_files=200):
             rel = p.relative_to(root)
             if any(part.startswith(".") for part in rel.parts):
                 continue
+            if "Library" in rel.parts:  # go-телеметрия и системный мусор macOS
+                continue
+            if p.is_symlink():
+                try:
+                    p.resolve().relative_to(root_res)
+                except (ValueError, OSError):
+                    continue  # цель вне песочницы — пропускаем
+                # ключ остаётся rel-путём самой ссылки, не цели
             data = p.read_bytes()[:cap]
             if b"\0" in data[:512]:
                 continue
@@ -4310,6 +4423,11 @@ def select_tasks(cfg):
         ts = all_tasks()
     if cfg.quick:
         ts = [t for t in ts if t.get("quick")]
+    # ISSUES #5: реальный механизм сужения прогона (вместо фантомного --only).
+    ids = set(getattr(cfg, "task_ids", None) or [])
+    cats = set(getattr(cfg, "task_cats", None) or [])
+    if ids or cats:
+        ts = [t for t in ts if t["id"] in ids or t["cat"] in cats]
     return ts
 
 
@@ -4572,6 +4690,32 @@ def fingerprint(d):
     return hashlib.sha1(json.dumps(d, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
+def script_sha():
+    """Хеш байтов скрипта стенда — эпоха фикстур/промптов/грейдеров между коммитами
+    (ISSUES #2): без него --resume и results.json не отличали несовместимые прогоны."""
+    try:
+        return hashlib.sha1(Path(__file__).read_bytes()).hexdigest()[:16]
+    except OSError:
+        return ""
+
+
+def git_info():
+    """Git-состояние репозитория стенда: коммит и признак грязного дерева.
+    Вне git-репозитория — пустые строки (прогон не должен падать)."""
+    d = Path(__file__).resolve().parent
+
+    def _g(*args):
+        try:
+            r = run_cmd(["git", "-C", str(d)] + list(args), timeout=10)
+            return (r["out"] or "").strip()
+        except Exception:
+            return ""
+
+    sha = _g("rev-parse", "HEAD")
+    return {"git_sha": sha,
+            "git_dirty": "1" if _g("status", "--porcelain") else ("0" if sha else "")}
+
+
 def model_key(mp):
     st = Path(mp).stat()
     return {"name": Path(mp).name, "size": st.st_size, "mtime": int(st.st_mtime)}
@@ -4579,7 +4723,8 @@ def model_key(mp):
 
 def save_results(rows, cfg, recommendation=None):
     out = Path(cfg.results_dir)
-    payload = {"version": VERSION, "config": cfg.public(), "models": rows}
+    payload = {"version": VERSION, "script_sha": script_sha(),
+               "config": cfg.public(), "models": rows}
     if recommendation is not None:
         payload["recommendation"] = recommendation
     tmp = out / "results.json.tmp"
@@ -4658,6 +4803,17 @@ def load_resume(cfg):
     if data.get("version") != VERSION:
         LOG.warn("--resume: версия результатов %s != %s — начинаю заново"
                  % (data.get("version"), VERSION))
+        return {}
+    # ISSUES #2: стенд менялся между прогонами (фикстуры/промпты/грейдеры) —
+    # resume без совпадения хеша скрипта смешал бы несовместимые эпохи.
+    cur_sha = script_sha()
+    old_sha = data.get("script_sha") or ""
+    if not old_sha:
+        LOG.warn("--resume: в результатах нет script_sha (старый стенд) — начинаю заново")
+        return {}
+    if old_sha != cur_sha:
+        LOG.warn("--resume: script_sha результатов %s != %s — стенд менялся между прогонами; начинаю заново"
+                 % (old_sha, cur_sha))
         return {}
     return {r["name"]: r for r in (data.get("models") or [])
             if isinstance(r, dict) and r.get("name")}
@@ -5237,6 +5393,88 @@ def self_test(a):
         check("fingerprint стабилен",
               fingerprint({"a": 1, "b": [1, 2]}) == fingerprint({"b": [1, 2], "a": 1}))
         check("fingerprint чувствителен", fingerprint({"a": 1}) != fingerprint({"a": 2}))
+        print("-" * 60); print("Артефакты и мультиагентность (ISSUES #1–#5)")
+        check("script_sha стабилен и 16 симв.",
+              len(script_sha()) == 16 and script_sha() == script_sha())
+        gi = git_info()
+        check("git_info — dict с git_sha/git_dirty",
+              isinstance(gi, dict) and {"git_sha", "git_dirty"} <= set(gi))
+        with tempfile.TemporaryDirectory() as rd:
+            rcfg = argparse.Namespace(results_dir=Path(rd))
+            pj = Path(rd) / "results.json"
+            pj.write_text(json.dumps({"version": VERSION, "script_sha": "0" * 16,
+                                      "models": [{"name": "m", "completed": True}]}),
+                          encoding="utf-8")
+            check("resume отвергает чужой script_sha", load_resume(rcfg) == {})
+            pj.write_text(json.dumps({"version": VERSION, "script_sha": script_sha(),
+                                      "models": [{"name": "m", "completed": True}]}),
+                          encoding="utf-8")
+            check("resume принимает совпадающий script_sha", "m" in load_resume(rcfg))
+        fcfg = argparse.Namespace(profile="", quick=False,
+                                  task_ids=["needle_4k"], task_cats=["ru"])
+        _exp = {"needle_4k"} | {t["id"] for t in all_tasks() if t["cat"] == "ru"}
+        check("--task/--cat сужают прогон",
+              {t["id"] for t in select_tasks(fcfg)} == _exp)
+
+        class _ToolChat(_FakeChat):
+            def ask(self, messages, **kw):
+                r = _FakeChat.ask(self, messages, **kw)
+                if self.i == 1:
+                    r["tool_calls"] = [{"id": "t1", "function": {
+                        "name": "read_file",
+                        "arguments": json.dumps({"path": "report.md"})}}]
+                return r
+
+        ws2 = td / "agent_calls"; ws2.mkdir()
+        _setup_report(ws2)
+        sb2 = Sandbox(ws2, cache, allow_go=False)
+        nsc = argparse.Namespace(max_steps=4, agent_timeout=30, agent_max_tokens=64,
+                                 ctx_tokens=0)
+        runc = run_agent(_ToolChat(["Осмотрю файлы.", "DONE"]), task, sb2, nsc)
+        cd = (runc["transcript"][0] or {}).get("calls_detail") or []
+        check("agent-транскрипт содержит calls_detail",
+              len(cd) == 1 and cd[0]["name"] == "read_file"
+              and "report.md" in cd[0]["args"] and "result" in cd[0])
+        ws3 = td / "agent_json"; ws3.mkdir()
+        _setup_report(ws3)
+        sb3 = Sandbox(ws3, cache, allow_go=False)
+        nsj = argparse.Namespace(max_steps=4, agent_timeout=30, agent_max_tokens=64,
+                                 ctx_tokens=0)
+        runj = run_agent(_FakeChat(["x",
+                                    '{"tool": "read_file", "args": {"path": "report.md"}}',
+                                    "DONE"]), task, sb3, nsj)
+        cdj = [c for st in runj["transcript"] for c in (st.get("calls_detail") or [])]
+        check("JSON-протокол тоже пишет calls_detail",
+              any(c["name"] == "read_file" and "report.md" in c["args"] for c in cdj))
+        with tempfile.TemporaryDirectory() as snap:
+            sp = Path(snap)
+            (sp / "a.txt").write_text("a")
+            (sp / "Library").mkdir(); (sp / "Library" / "t").write_text("x")
+            outside = td / "outside.txt"; outside.write_text("z")
+            os.symlink(outside, sp / "link.txt")
+            os.symlink(sp / "a.txt", sp / "in.txt")
+            snapd = _transcript_files(sp)
+            check("снапшот: только workspace, без Library/и внешних симлинков",
+                  set(snapd) == {"a.txt", "in.txt"})
+        dead_pid = 0
+        for cand in range(99999, 90000, -1):
+            try:
+                os.kill(cand, 0)
+            except OSError as e:
+                if e.errno == errno.ESRCH:
+                    dead_pid = cand; break
+        tport = 49152 + os.getpid() % 1000
+        lease_path(tport).write_text(json.dumps({"pid": dead_pid, "argv": ["x"]}))
+        p1, o1 = acquire_port_lease(tport)
+        check("stale-лок вытесняется по pid", p1 is not None and o1 is None)
+        p2, o2 = acquire_port_lease(tport)
+        check("живой лок отклоняет второго владельца",
+              p2 is None and (o2 or {}).get("pid") == os.getpid())
+        release_port_lease(p1)
+        p3, _ = acquire_port_lease(tport)
+        check("после release порт снова свободен", p3 is not None)
+        release_port_lease(p3)
+        check("pick_free_port даёт свободный порт", pick_free_port() > 0)
         print("-" * 60); print("Метрики")
         m, s = mean_std([1.0, 0.0, 0.5])
         check("mean±std", abs(m - 0.5) < 1e-9 and abs(s - statistics.pstdev([1, 0, 0.5])) < 1e-9)
@@ -5757,6 +5995,8 @@ class Config:
         self.reasoning_extra = 0
         self.quick, self.limit = a.quick, a.limit
         self.resume = a.resume
+        self.task_ids = list(a.task or [])
+        self.task_cats = [str(c).lower() for c in (a.cat or [])]
         self.ngl_ladder = [int(x) for x in a.ngl_ladder.split()]
         self.max_steps, self.agent_timeout = AGENT_MAX_STEPS, AGENT_TIMEOUT
         self.agent_max_tokens = AGENT_MAX_TOKENS
@@ -5777,7 +6017,7 @@ class Config:
         if self.runner_config and self.runner_config.is_file():
             rc_hash = hashlib.sha1(self.runner_config.read_bytes()).hexdigest()[:16]
         return fingerprint({
-            "version": VERSION, "profile": self.profile,
+            "version": VERSION, "script_sha": script_sha(), "profile": self.profile,
             "server_args": self.server_args, "quick": self.quick,
             "tasks": [t["id"] for t in select_tasks(self)],
             "bench": {"pp": BENCH_PP, "tg": BENCH_TG, "reps": BENCH_REPS,
@@ -5868,7 +6108,9 @@ def build_parser():
     p.add_argument("--self-test", action="store_true",
                    help="проверить грейдеры, контракты и профильную логику без модели")
     p.add_argument("--port", type=int, default=env_int("LLAMA_PORT", 8080),
-                   help="порт llama-server (по умолчанию 8080)")
+                   help="порт llama-server (по умолчанию 8080; 0 = выбрать свободный "
+                        "автоматически). Занятый чужим прогоном порт блокируется "
+                        "лок-файлом с внятным отказом")
     p.add_argument("--ready-timeout", type=int, default=env_int("READY_TIMEOUT", 600),
                    help="секунд ожидания готовности сервера (по умолчанию 600)")
     p.add_argument("--server-bin", default=env("LLAMA_SERVER_BIN", "llama-server"),
@@ -5895,6 +6137,12 @@ def build_parser():
                    help="лесенка -ngl при провале загрузки модели")
     p.add_argument("--quick", action="store_true",
                    help="только задачи с пометкой quick")
+    p.add_argument("--task", action="append", default=[], metavar="ID",
+                   help="запустить только указанные задания (можно несколько; "
+                        "точные task-id из --list-tasks)")
+    p.add_argument("--cat", action="append", default=[], metavar="CAT",
+                   help="запустить только указанные категории (можно несколько; "
+                        "например --cat needle --cat agent)")
     p.add_argument("--limit", type=int, default=0,
                    help="макс. число моделей в прогоне (0 = все)")
     p.add_argument("--resume", action="store_true",
@@ -5948,11 +6196,38 @@ def main():
             LOG.err("--reasoning-budget: ожидается -1, 0 или положительное число, "
                     "получено %r" % a.reasoning_budget); return 2
     cfg = Config(a)
+    # --- Port-lease (ISSUES #4): до старта серверов, снимается через atexit ---
+    cfg.port_auto = (a.port == 0)
+    if cfg.port_auto:
+        cfg.port = pick_free_port()
+        if not cfg.port:
+            LOG.err("не удалось выбрать свободный порт (--port 0)"); return 2
+    lease, owner = acquire_port_lease(cfg.port)
+    if lease is None:
+        LOG.err("порт %d арендован процессом %s: %s\n  дождитесь завершения или "
+                "укажите --port 0 для авто-выбора свободного порта"
+                % (cfg.port, (owner or {}).get("pid"),
+                   " ".join((owner or {}).get("argv") or [])[:160]))
+        return 2
+    atexit.register(release_port_lease, lease)
+    if cfg.port_auto:
+        LOG.say("Порт: %d (авто-выбор)" % cfg.port)
     for d in cfg.model_dirs:
         if not d.is_dir():
             LOG.err("каталог не найден: %s" % d); return 2
     if not shutil.which(cfg.server_bin):
         LOG.err("не найден %s" % cfg.server_bin); return 2
+    # Валидация фильтров (ISSUES #5) — до старта серверов.
+    _valid_ids = {t["id"] for t in all_tasks()}
+    _unknown = [x for x in cfg.task_ids if x not in _valid_ids]
+    if _unknown:
+        LOG.err("--task: неизвестные задания: %s (см. --list-tasks)" % ", ".join(_unknown))
+        return 2
+    _bad_cats = [c for c in cfg.task_cats if c not in CATEGORIES]
+    if _bad_cats:
+        LOG.err("--cat: неизвестные категории: %s (известны: %s)"
+                % (", ".join(_bad_cats), ", ".join(CATEGORIES)))
+        return 2
 
     # --- Конфиг llama-runner: обязателен в режиме --profile, опционален иначе ---
     root, profs = None, {}
