@@ -35,7 +35,7 @@ from pathlib import Path
 # эпохи прогонов различает script_sha в fingerprint (ISSUES #2), а VERSION —
 # декларативная метка для человека. 1.3: --task/--cat-фильтр, calls_detail в
 # agent-транскриптах, script_sha/git_sha в fingerprint/env, port-lease, sandbox-snapshot.
-VERSION = "1.3"
+VERSION = "1.4"
 CATEGORIES = ("go", "html", "agent", "needle", "struct", "tools", "plan", "verify", "step", "ru")
 SKIP_STATUSES = {"skip"}
 INFRA_STATUSES = {"infra_error", "error"}
@@ -65,9 +65,12 @@ REASONING_MODES = ("on", "off", "auto")
 # Пре-токенизаторы, которых может не быть в бинарнике llama.cpp,
 # и совместимые с ними fallback-значения. Ключ — что в GGUF,
 # значение — что подставляем через --override-kv.
-PRE_TOKENIZER_FALLBACKS = {
-    "qwen4": "qwen35",
-}
+# Хвост T-050 закрыт (08.12): билд llama.cpp 1.1.1-dev b13042 (9a7997fd5)
+# понимает 'qwen4' нативно и в llama-server, и в llama-bench — подмена
+# qwen4→qwen35 больше не нужна (проверено живьём: bench pp 2364/tg 86 t/s
+# без --override-kv; сервер health 200 + корректный ответ). Оставлено пустым
+# на случай новых неизвестных пре-токенизаторов в будущих GGUF.
+PRE_TOKENIZER_FALLBACKS = {}
 
 # --- Метаданные GGUF: читаем заголовок сами, без внешних зависимостей ---
 # Типы значений GGUF → размер в байтах (0=UINT8 … 12=FLOAT64).
@@ -588,10 +591,13 @@ Rules:
 - Express ordering with depends_on; steps without dependencies may run in parallel.
 - Roles are adaptive: architect, coder, tester, reviewer, researcher, author, editor, ...
 - Every step must name a verifiable artifact (file, report, test). The "verify" field must be an executable shell command — the executor runs it with sh -c and the step passes only if it exits 0. Natural-language descriptions are NOT executable and will fail.
+- The "artifact" field MUST be exactly ONE relative file path from the project root (e.g. "binary_search.go"), never several paths joined by "and"/",", never a directory, never an absolute path. Several deliverables = several steps.
+- A design document (design.md, architecture notes) is PROSE: its verify checks sections/structure/content (e.g. grep for headings), NOT code markers like "func X(" — code belongs to implementation steps.
 - When project context is given, use its languages, paths and suggested verify commands; never invent a toolchain the project does not have.
 - Match the verify command to the task's language and tooling. Read the goal and the project context: file extensions (.go/.py/.rs/.ts), explicit language mentions ("in Go", "in Python"), imports. Never emit "go build"/"go test" for a non-Go task, "python -m pytest" for a non-Python task, etc. If the language is not stated and cannot be inferred, prefer a language-neutral check: "test -f X && wc -l X" or "grep -qE 'pattern' X".
 - Language-specific verify examples: Go — "go build ./... && go test ./..."; Python — "python -m pytest -q" or "python3 script.py"; Rust — "cargo build && cargo test"; TypeScript/JS — "npm test" or "npx tsc --noEmit"; shell — "bash -n script.sh"; C/C++ — "make && make test". Pick ONE that matches the task.
 - Non-code tasks (README, technical writing, research reports, fiction) still need an executable verify that checks CONTENT and returns non-zero when the content is wrong or missing. Examples: "grep -qE '^#+ Chapter [0-9]' book.md", "test -s report.md && grep -qE '^## Conclusion' report.md", "test \"$(wc -l < README.md)\" -ge 30", "test \"$(wc -w < story.txt)\" -ge 400". Do NOT invent a build command for a prose artifact, and do NOT use bare "wc -l FILE" / "wc -w FILE" — they print a number and exit 0 regardless of its value, so they prove nothing.
+- Match the artifact FORMAT: markdown headings ("^#") belong to .md files only; plain .txt prose has NO headings — verify .txt by word/line counts and content words, never by "grep '^#'".
 - If the goal names a QUANTITY ("500 words", "at least N lines", "N sections", "1000-word article"), the verify MUST enforce it numerically: test "$(wc -w < story.txt)" -ge 400 (allow ~20% slack), NOT "wc -w story.txt". Same for lines: test "$(wc -l < README.md)" -ge 30. A bare "wc -w" / "wc -l" exits 0 no matter what the count is and proves nothing.
 - awk and grep-pipelines: awk exits 0 even when its pattern matches nothing, so "wc -w < X | awk '$1 >= 400'" always passes. Use "test \"$(wc -w < X)\" -ge 400" (test propagates the comparison) or "grep -qE '^(4[0-9]{2}|5[0-9]{2}|600)$'" (grep -q propagates: 0 on match, 1 on no match). If you must use awk, make it explicit: "awk '{ exit ($1 >= 400) ? 0 : 1 }'".
 - All paths in "verify" MUST be relative to the project working directory (e.g. "grep -q pattern src/file.go", "test -s report.md"). Absolute paths like /tmp/proj/... are REJECTED by the sandbox. The "dir:" line in the project context is only informational — never copy it into commands.
@@ -1071,11 +1077,13 @@ def _words_doc(n, heads=3):
     return "".join("## Section %d\n" % i for i in range(heads)) + body + "\n"
 
 
-def _story_doc(n, with_title=True):
-    # T-050: рассказ обычно имеет заголовок; модели пишут verify с grep '^#'.
-    # good-фикстура без заголовка ломала корректную verify (disc 0% у nano).
+def _story_doc(n, with_title=False):
+    # Хвост T-050 plan (08.12): story.txt — ПЛЕЙН-текст, markdown-заголовка
+    # в нём быть не должно. Прежний '# Рассказ' (фикс 722640b) узаконивал
+    # некорректную verify 'grep ^#' и маскировал дефект контракта: правило
+    # формата добавлено в PLANNER_RULES, good-фикстура — чистая проза.
     body = " ".join(["слово"] * n)
-    return ("# Рассказ\n" if with_title else "") + body + "\n"
+    return ("Рассказ\n" if with_title else "") + body + "\n"
 
 
 VERIFY_TASKS = [
@@ -1247,7 +1255,12 @@ PLAN_TASKS = [
                 "artifacts": ["review-report.md", "binary_search.go"]},
      "fixtures": {
          "go.mod": {"good": _P_GO_MOD, "bad": _P_GO_MOD},
-         "review-report.md": {"good": "## Findings\n- bug: wrong result in BinarySearch\n- fix: correct mid calculation\n", "bad": ""},
+         # good покрывает синонимы находок (findings/issue/problem/bug/fix):
+         # модели пишут verify под любой из них — disc не должен ломаться о словарь.
+         "review-report.md": {"good": "## Findings\n- issue: wrong result in BinarySearch\n"
+                              "- problem: incorrect mid calculation\n"
+                              "- bug: search returns -1 for existing target\n"
+                              "- fix: correct mid calculation\n", "bad": ""},
          "binary_search.go": {"good": _P_BS_GOOD, "bad": _P_BS_WRONG},
          "binary_search_test.go": {"good": _P_BS_TEST, "bad": _P_BS_TEST}}},
     {"id": "plan_prose_words", "cat": "plan", "difficulty": "medium",
@@ -1265,7 +1278,18 @@ PLAN_TASKS = [
                 "artifacts": ["design.md", "calc.go", "README.md"]},
      "fixtures": {
          "go.mod": {"good": _P_GO_MOD, "bad": _P_GO_MOD},
-         "design.md": {"good": "# Design\n## API\nAdd(a,b) returns sum.\nСигнатура:\n```go\npackage calc\nfunc Add(a, b int) int\n```\n## Примеры\nAdd(2,3) == 5\nAdd(0,0) == 0\nAdd(-1,1) == 0\n## Ограничения\nint only\n## Тесты\ngo test ./...\n", "bad": ""},
+         # дизайн-док — ПРОЗА: код-маркеров (func Add) в good нет, они узаконивали
+         # некорректную verify дизайн-шага (disc 67% у Flint). Правило в PLANNER_RULES.
+         # T-051: good обязан покрывать РАЗУМНЫЕ варианты verify модели — промпт не
+         # задаёт язык/имена заголовков, поэтому good содержит EN+RU варианты
+         # (Design/Модуль calc, API/Публичный API, Архитектура, Тестирование/Тесты).
+         # Иначе корректная verify ('^# Модуль calc', '## Назначение') падает на good
+         # → ложный disc 0% (наблюден у обновлённого Qwen4, T-051).
+         "design.md": {"good": "# Design\n# Модуль calc\n## Назначение\nМодуль суммирования целых чисел.\n"
+                              "## API\n## Публичный API\nAdd(a,b) returns sum.\nСигнатура: Add(a, b int) int\n"
+                              "## Архитектура\nОдна чистая функция без состояния.\n"
+                              "## Примеры\nAdd(2,3) == 5\nAdd(0,0) == 0\nAdd(-1,1) == 0\n"
+                              "## Ограничения\nint only\n## Тесты\n## Тестирование\ngo test ./...\n", "bad": ""},
          "calc.go": {"good": _P_CALC_GOOD, "bad": _P_CALC_STUB},
          "README.md": {"good": _lines_doc(32, topic="Add"), "bad": _lines_doc(3)}}},
 ]
@@ -1298,6 +1322,13 @@ def _plan_verify_disc(plan, task, ws, cfg):
         bad_files = dict(good_files); bad_files[a] = fx[a]["bad"]
         s["verify"] = _relativize_verify(s["verify"], ws)
         row = {"step": s["id"], "artifact": a, "verify": s["verify"]}
+        # Хвост T-050 plan (08.12): паритет с VERIFY_HDR — 'go test ./...'
+        # проходит и БЕЗ тестов; если задача требует тесты, presence обязателен.
+        if isgo and "test" in (task.get("prompt") or "").lower():
+            if re.search(r"\bgo test\b", s["verify"]) and "_test.go" not in s["verify"]:
+                s["verify"] = ('ls *_test.go >/dev/null 2>&1 && ' + s["verify"])
+                row["verify"] = s["verify"]
+                row["presence_added"] = True
         for tag, files in (("good", good_files), ("bad", bad_files)):
             d = ws / ("disc_%s_%s" % (s["id"], tag))
             _materialize(d, files)
@@ -5227,9 +5258,18 @@ def self_test(a):
         check("gguf: tokenizer.ggml.pre читается из заголовка",
               gguf_metadata_string(gguf_p, "tokenizer.ggml.pre") == "qwen4")
         oa, pre = pretokenizer_override_args(gguf_p)
-        check("gguf: qwen4 → --override-kv qwen35",
-              pre == "qwen4" and oa == ["--override-kv", "tokenizer.ggml.pre=str:qwen35"],
-              " ".join(oa))
+        # Хвост T-050 закрыт: b13042 понимает qwen4 нативно — подмена не нужна.
+        check("gguf: qwen4 нативен, override не нужен",
+              pre == "qwen4" and oa == [], " ".join(oa))
+        # механизм fallback жив для будущих неизвестных пре-токенизаторов
+        _saved_fb = dict(PRE_TOKENIZER_FALLBACKS)
+        PRE_TOKENIZER_FALLBACKS["futuretok"] = "llama3"
+        _fake_gguf(gguf_p, "futuretok")
+        oa2, pre2 = pretokenizer_override_args(gguf_p)
+        check("gguf: механизм fallback работает для неизвестных",
+              pre2 == "futuretok"
+              and oa2 == ["--override-kv", "tokenizer.ggml.pre=str:llama3"])
+        PRE_TOKENIZER_FALLBACKS.clear(); PRE_TOKENIZER_FALLBACKS.update(_saved_fb)
         check("gguf: ручной override не дублируется",
               pretokenizer_override_args(
                   gguf_p, taken=["--override-kv", "tokenizer.ggml.pre=str:x"])[0] == [])
