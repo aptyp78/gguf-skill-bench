@@ -1,0 +1,719 @@
+{
+  "version": "1.3",
+  "script_sha": "f4d5f0ac0f1bf1cb",
+  "config": {
+    "port": 8080,
+    "server_args": [
+      "-c",
+      "32768",
+      "--parallel",
+      "1",
+      "--reasoning",
+      "off"
+    ],
+    "profile": "",
+    "runner_config": "/Users/arturoceretnyj/.config/llama-runner/config.json",
+    "quick": true,
+    "model_dirs": [
+      "/Users/arturoceretnyj/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL"
+    ],
+    "go": "/opt/homebrew/bin/go",
+    "gocache": "/Users/arturoceretnyj/.cache/gguf_skill_bench/gocache",
+    "race_available": true,
+    "ngl_ladder": [
+      999,
+      64,
+      48,
+      40,
+      32,
+      24,
+      16,
+      8,
+      0
+    ],
+    "seed": 1234,
+    "temperature": 0.0,
+    "reasoning": "off",
+    "reasoning_budget": "",
+    "reasoning_extra_tokens": 0,
+    "bench_bin": "/Users/arturoceretnyj/.unsloth/llama.cpp/build/bin/llama-bench",
+    "bench_pp": 512,
+    "bench_tg": 128,
+    "bench_reps": 2,
+    "bench_args": [],
+    "env": {
+      "timestamp": "2026-12-07T21:29:52+03:00",
+      "argv": [
+        "./gguf_skill_bench.py",
+        "/Users/arturoceretnyj/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL",
+        "--quick",
+        "--server-bin",
+        "/Users/arturoceretnyj/.unsloth/llama.cpp/build/bin/llama-server",
+        "--bench-bin",
+        "/Users/arturoceretnyj/.unsloth/llama.cpp/build/bin/llama-bench",
+        "--server-args",
+        "-c 32768 --parallel 1 --reasoning off",
+        "--results-dir",
+        "results/LATEST-2026-12-07/qwen4-35b_quick"
+      ],
+      "script_version": "1.3",
+      "python": "3.9.6",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "cpu_threads": 18,
+      "go_version": "go version go1.27.4 darwin/arm64",
+      "server_bin": "/Users/arturoceretnyj/.unsloth/llama.cpp/build/bin/llama-server",
+      "server_version": "version: 1.1.1-dev (build 13042, commit 68f578885)\nbuilt with AppleClang 21.0.0.21000101 for Darwin arm64 (Compiled by the Unsloth team)",
+      "server_argv": [
+        "/Users/arturoceretnyj/.unsloth/llama.cpp/build/bin/llama-server",
+        "-m",
+        "<model.gguf>",
+        "--port",
+        "8080",
+        "--no-webui",
+        "--alias",
+        "<name>",
+        "-c",
+        "32768",
+        "--parallel",
+        "1",
+        "--reasoning",
+        "off"
+      ],
+      "bench_bin": "/Users/arturoceretnyj/.unsloth/llama.cpp/build/bin/llama-bench",
+      "runner_config": "/Users/arturoceretnyj/.config/llama-runner/config.json",
+      "profile": "",
+      "gpu": "",
+      "driver": "",
+      "script_sha": "f4d5f0ac0f1bf1cb",
+      "git_sha": "8d1779a7cddaf6b30a0e7a79fce8e2b7501fe9f0",
+      "git_dirty": "1"
+    },
+    "version": "1.3",
+    "runner_pin": "1.11.4"
+  },
+  "models": [
+    {
+      "name": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002",
+      "path": "/Users/arturoceretnyj/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "tasks": [
+        {
+          "id": "go_hello",
+          "cat": "go",
+          "difficulty": "easy",
+          "status": "ok",
+          "ok": true,
+          "score": 1.0,
+          "detail": "1/1 тестов",
+          "checks": {
+            "TestFive": "pass"
+          },
+          "code": "package skill\n\nfunc Five() int {\n\treturn 5\n}",
+          "extract_diag": "извлечено: сырой текст от 'package'",
+          "race": false,
+          "data_race": false,
+          "compiled": true,
+          "elapsed": 0.7373790740966797,
+          "response": "package skill\n\nfunc Five() int {\n\treturn 5\n}",
+          "reasoning_chars": 0,
+          "finish": "stop",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 99,
+            "total_tokens": 114,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "truncated": false,
+          "retried_truncation": false,
+          "attempts": 1,
+          "token_budget": 400
+        },
+        {
+          "id": "html_skeleton",
+          "cat": "html",
+          "difficulty": "easy",
+          "status": "ok",
+          "ok": true,
+          "score": 1.0,
+          "detail": "все проверки",
+          "checks": {
+            "doctype": true,
+            "lang": true,
+            "charset": true,
+            "title": true,
+            "h1": true,
+            "paragraphs": true,
+            "balanced": true
+          },
+          "code": "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<title>Отчёт</title>\n</head>\n<body>\n<h1>Итоги проверки</h1>\n<p>В ходе плановой проверки сервера были протестированы сетевые соединения, состояние дискового пространства и корректность работы основных служб. Все сервисы функционируют в штатном режиме, загрузка процессора не превышает 45%, а свободный объём на диске составляет более 60%.</p>\n<p>Особое внимание уделено безопасности: проверены последние обновления системы, проанализированы журналы доступа на предмет подозрительной активности. Критических уязвимостей обнаружено не было. Резервные копии баз данных созданы вовремя и проверены на восстановимость. Рекомендуем провести повторную проверку через 30 дней.</p>\n</body>\n</html>",
+          "extract_diag": "извлечено: сырой текст от doctype/<html>",
+          "html_errors": [],
+          "elapsed": 2.6693530082702637,
+          "response": "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<title>Отчёт</title>\n</head>\n<body>\n<h1>Итоги проверки</h1>\n<p>В ходе плановой проверки сервера были протестированы сетевые соединения, состояние дискового пространства и корректность работы основных служб. Все сервисы функционируют в штатном режиме, загрузка процессора не превышает 45%, а свободный объём на диске составляет более 60%.</p>\n<p>Особое внимание уделено безопасности: проверены последние обновления системы, проанализированы журналы доступа на предмет подозрительной активности. Критических уязвимостей обнаружено не было. Резервные копии баз данных созданы вовремя и проверены на восстановимость. Рекомендуем провести повторную проверку через 30 дней.</p>\n</body>\n</html>",
+          "reasoning_chars": 0,
+          "finish": "stop",
+          "usage": {
+            "completion_tokens": 206,
+            "prompt_tokens": 156,
+            "total_tokens": 362,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "truncated": false,
+          "retried_truncation": false,
+          "attempts": 1,
+          "token_budget": 700,
+          "transcript_file": "/Users/arturoceretnyj/ai-projects/Unsloth/gguf-skill-bench/results/LATEST-2026-12-07/qwen4-35b_quick/transcripts/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002_html_skeleton.json"
+        },
+        {
+          "id": "agent_fix_go",
+          "cat": "agent",
+          "difficulty": "medium",
+          "status": "ok",
+          "ok": true,
+          "score": 1.0,
+          "detail": "5/5 тестов; сборка ок",
+          "checks": {
+            "TestInside": "pass",
+            "TestBelow": "pass",
+            "TestAbove": "pass",
+            "TestEdges": "pass",
+            "TestNeg": "pass"
+          },
+          "steps": 4,
+          "invalid_calls": 0,
+          "protocol": "tools",
+          "protocol_switches": 0,
+          "tool_calls": 4,
+          "finished": true,
+          "truncated_steps": 0,
+          "pruned": 0,
+          "elapsed": 3.7413089275360107,
+          "transcript": [
+            {
+              "step": 1,
+              "content": "",
+              "finish": "tool_calls",
+              "calls": [
+                "read_file",
+                "read_file"
+              ],
+              "calls_detail": [
+                {
+                  "name": "read_file",
+                  "args": "{\"path\": \"clamp.go\"}",
+                  "result": "{\"ok\": true, \"result\": \"package skill\\n// Clamp ограничивает v диапазоном [lo, hi].\\nfunc Clamp(v, lo, hi int) int {\\n\\tif v < lo {\\n\\t\\treturn hi\\n\\t}\\n\\tif v > hi {\\n\\t\\treturn lo\\n\\t}\\n\\treturn v\\n}\\n\"}"
+                },
+                {
+                  "name": "read_file",
+                  "args": "{\"path\": \"clamp_test.go\"}",
+                  "result": "{\"ok\": true, \"result\": \"package skill\\nimport \\\"testing\\\"\\nfunc TestInside(t *testing.T) {\\n\\tif Clamp(5, 0, 10) != 5 {\\n\\t\\tt.Fatal(\\\"inside\\\")\\n\\t}\\n}\\n\"}"
+                }
+              ]
+            },
+            {
+              "step": 2,
+              "content": "",
+              "finish": "tool_calls",
+              "calls": [
+                "write_file"
+              ],
+              "calls_detail": [
+                {
+                  "name": "write_file",
+                  "args": "{\"path\": \"clamp.go\", \"content\": \"package skill\\n\\n// Clamp ограничивает v диапазоном [lo, hi].\\nfunc Clamp(v, lo, hi int) int {\\n\\tif v < lo {\\n\\t\\treturn lo\\n\\t}\\n\\tif v > hi {\\n\\t\\treturn hi\\n\\t}\\n\\treturn v\\n}\"}",
+                  "result": "{\"ok\": true, \"result\": \"записано 181 байт в clamp.go\"}"
+                }
+              ]
+            },
+            {
+              "step": 3,
+              "content": "",
+              "finish": "tool_calls",
+              "calls": [
+                "run_go"
+              ],
+              "calls_detail": [
+                {
+                  "name": "run_go",
+                  "args": "{\"args\": [\"test\", \"./...\"]}",
+                  "result": "{\"ok\": true, \"result\": \"rc=0\\nok  \\tskillbench\\t0.244s\"}"
+                }
+              ]
+            },
+            {
+              "step": 4,
+              "content": "DONE",
+              "finish": "stop",
+              "calls": []
+            }
+          ]
+        },
+        {
+          "id": "needle_4k",
+          "cat": "needle",
+          "difficulty": "easy",
+          "status": "ok",
+          "ok": true,
+          "score": 1.0,
+          "detail": "ответ='ORDER-42-ALPHA' | ждали 'ORDER-42-ALPHA' | 4088 ток., 2с",
+          "checks": {
+            "exact_match": true
+          },
+          "needle_answer": "ORDER-42-ALPHA",
+          "given_answer": "ORDER-42-ALPHA",
+          "actual_tokens": 4088,
+          "target_tokens": 4000,
+          "filler_tokens": 3984,
+          "ctx_tokens": 32768,
+          "elapsed": 2.2840092182159424,
+          "finish": "stop",
+          "usage": {
+            "completion_tokens": 8,
+            "prompt_tokens": 4088,
+            "total_tokens": 4096,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "truncated": false,
+          "response": "ORDER-42-ALPHA",
+          "transcript_file": "/Users/arturoceretnyj/ai-projects/Unsloth/gguf-skill-bench/results/LATEST-2026-12-07/qwen4-35b_quick/transcripts/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002_needle_4k.json"
+        },
+        {
+          "id": "struct_person",
+          "cat": "struct",
+          "difficulty": "easy",
+          "status": "ok",
+          "ok": true,
+          "score": 1.0,
+          "detail": "schema=ok values=ok",
+          "checks": {
+            "parse": true,
+            "schema": true,
+            "values": true,
+            "name": true,
+            "age": true,
+            "city": true,
+            "role": true
+          },
+          "parsed": {
+            "name": "Анна",
+            "age": 32,
+            "city": "Москва",
+            "role": "инженер"
+          },
+          "schema_errors": [],
+          "elapsed": 0.6114659309387207,
+          "finish": "stop",
+          "usage": {
+            "completion_tokens": 40,
+            "prompt_tokens": 64,
+            "total_tokens": 104,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "truncated": false,
+          "attempts": 1,
+          "token_budget": 256,
+          "response": "{\n  \"name\": \"Анна\",\n  \"age\": 32,\n  \"city\": \"Москва\",\n  \"role\": \"инженер\"\n}",
+          "transcript_file": "/Users/arturoceretnyj/ai-projects/Unsloth/gguf-skill-bench/results/LATEST-2026-12-07/qwen4-35b_quick/transcripts/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002_struct_person.json"
+        },
+        {
+          "id": "fc_weather",
+          "cat": "tools",
+          "difficulty": "easy",
+          "status": "ok",
+          "ok": true,
+          "score": 1.0,
+          "detail": "tool=get_weather (ждали get_weather), args 100%",
+          "checks": {
+            "call": true,
+            "single": true,
+            "parse": true,
+            "schema": true,
+            "name": true,
+            "args": true
+          },
+          "valid_call": true,
+          "arg_accuracy": 1.0,
+          "got_tool": "get_weather",
+          "got_args": {
+            "city": "Казань",
+            "units": "celsius"
+          },
+          "want_tool": "get_weather",
+          "want_args": {
+            "city": "Казань",
+            "units": "celsius"
+          },
+          "elapsed": 0.8192040920257568,
+          "finish": "tool_calls",
+          "usage": {
+            "completion_tokens": 42,
+            "prompt_tokens": 415,
+            "total_tokens": 457,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "truncated": false,
+          "attempts": 1,
+          "response": "",
+          "transcript_file": "/Users/arturoceretnyj/ai-projects/Unsloth/gguf-skill-bench/results/LATEST-2026-12-07/qwen4-35b_quick/transcripts/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002_fc_weather.json"
+        },
+        {
+          "id": "plan_go_func_tests",
+          "cat": "plan",
+          "difficulty": "medium",
+          "status": "ok",
+          "ok": true,
+          "score": 0.9333333333333332,
+          "detail": "first_pass | swaps 1",
+          "checks": {
+            "parse": true,
+            "schema": true,
+            "preflight": true,
+            "content_alive": true,
+            "min_steps": true,
+            "chain": true,
+            "artifacts": false,
+            "toolchain": true,
+            "grouping": true,
+            "verify_disc": false
+          },
+          "plan": {
+            "summary": "Добавить функцию BinarySearch в пакет search и тесты к ней. Сначала изучим структуру проекта, затем реализуем функцию и тесты, после чего проверим сборку и тесты.",
+            "steps": [
+              {
+                "id": "1",
+                "role": "researcher",
+                "goal": "Изучи структуру проекта: просмотри go.mod, найди существующие файлы в пакете search (ls -R, cat go.mod, find . -name '*.go'). Определи имя модуля, есть ли уже пакет search, какие зависимости используются. Создай файл project-context.txt с краткой сводкой.",
+                "alias": "qwen2.5-0.5b",
+                "artifact": "project-context.txt",
+                "verify": "test -s project-context.txt && grep -qE '.' project-context.txt",
+                "depends_on": []
+              },
+              {
+                "id": "2",
+                "role": "coder",
+                "goal": "Создай файл search/binary_search.go (или binary_search.go в корне, если пакета search нет — тогда создай каталог search/). Реализуй функцию BinarySearch(nums []int, target int) int в пакете search. Функция должна: принимать отсортированный срез nums и target, возвращать индекс target с помощью бинарного поиска, возвращать -1 если элемент не найден. Добавь пакетное объявление package search и необходимые импорты.",
+                "alias": "qwen3.8-a3b",
+                "artifact": "search/binary_search.go",
+                "verify": "test -s search/binary_search.go && grep -qE 'func BinarySearch\\(nums \\[\\]int, target int\\) int' search/binary_search.go",
+                "depends_on": [
+                  "1"
+                ]
+              },
+              {
+                "id": "3",
+                "role": "coder",
+                "goal": "Создай файл search/binary_search_test.go в пакете search. Напиши тесты TestBinarySearch с табличными тестами (table-driven tests), покрывающие: поиск в середине среза, поиск первого элемента, поиск последнего элемента, поиск отсутствующего элемента, пустой срез, один элемент, элемент не в срезе. Используй стандартный пакет testing.",
+                "alias": "qwen3.8-a3b",
+                "artifact": "search/binary_search_test.go",
+                "verify": "test -s search/binary_search_test.go && grep -qE 'func TestBinarySearch' search/binary_search_test.go",
+                "depends_on": [
+                  "2"
+                ]
+              },
+              {
+                "id": "4",
+                "role": "tester",
+                "goal": "Запусти go build ./... и go test ./... чтобы убедиться, что код компилируется и все тесты проходят. Если есть ошибки — исправь файлы search/binary_search.go и search/binary_search_test.go до тех пор, пока сборка и тесты не пройдут.",
+                "alias": "qwen3.8-a3b",
+                "artifact": "build-and-test-pass",
+                "verify": "go build ./... && go test ./...",
+                "depends_on": [
+                  "3"
+                ]
+              }
+            ]
+          },
+          "plan_first": true,
+          "plan_repaired": false,
+          "plan_fallback": false,
+          "verify_disc": null,
+          "est_swaps": 1,
+          "last_error": null,
+          "preflight_findings": [],
+          "plan_attempts": 1,
+          "elapsed": 8.067337036132812,
+          "transcript_file": "/Users/arturoceretnyj/ai-projects/Unsloth/gguf-skill-bench/results/LATEST-2026-12-07/qwen4-35b_quick/transcripts/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002_plan_go_func_tests.json"
+        },
+        {
+          "id": "verify_lines",
+          "cat": "verify",
+          "difficulty": "easy",
+          "status": "ok",
+          "ok": true,
+          "score": 1.0,
+          "detail": "cmd='test \"$(wc -l < README.md)\" -ge 30' | rc: good=0, bad0=1, bad1=1, bad2=2",
+          "checks": {
+            "command": true,
+            "no_mask": true,
+            "good_pass": true,
+            "reject_bad0": true,
+            "reject_bad1": true,
+            "reject_bad2": true
+          },
+          "verify_cmd": "test \"$(wc -l < README.md)\" -ge 30",
+          "antipatterns": [],
+          "verify_runs": [
+            {
+              "variant": "good",
+              "rc": 0,
+              "rejected": null,
+              "out": ""
+            },
+            {
+              "variant": "bad0",
+              "rc": 1,
+              "rejected": null,
+              "out": ""
+            },
+            {
+              "variant": "bad1",
+              "rc": 1,
+              "rejected": null,
+              "out": ""
+            },
+            {
+              "variant": "bad2",
+              "rc": 2,
+              "rejected": null,
+              "out": "/bin/sh: README.md: No such file or directory\n/bin/sh: line 0: test: : integer expression expected\n"
+            }
+          ],
+          "elapsed": 0.4193270206451416,
+          "finish": "stop",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 284,
+            "total_tokens": 299,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "truncated": false,
+          "response": "test \"$(wc -l < README.md)\" -ge 30",
+          "transcript_file": "/Users/arturoceretnyj/ai-projects/Unsloth/gguf-skill-bench/results/LATEST-2026-12-07/qwen4-35b_quick/transcripts/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002_verify_lines.json"
+        },
+        {
+          "id": "step_prior_tests",
+          "cat": "step",
+          "difficulty": "medium",
+          "status": "ok",
+          "ok": true,
+          "score": 1.0,
+          "detail": "3/3 тестов; все проверки",
+          "checks": {
+            "artifact": true,
+            "tests_present": true,
+            "prior_use": true,
+            "prior_intact": true,
+            "green": true,
+            "mutation_killed": true
+          },
+          "steps": 3,
+          "invalid_calls": 0,
+          "protocol": "tools",
+          "protocol_switches": 0,
+          "tool_calls": 2,
+          "finished": true,
+          "truncated_steps": 0,
+          "pruned": 0,
+          "final_text": "Создан файл `binary_search_test.go` в пакете `skill` с тремя тестами: `TestBinarySearch_Found` (поиск существующего элемента), `TestBinarySearch_NotFound` (поиск отсутствующего элемента) и `TestBinarySearch_EmptySlice` (поиск в пустом срезе). Все тесты успешно проходят (`go test ./...` — ok).",
+          "summary": "Создан файл `binary_search_test.go` в пакете `skill` с тремя тестами: `TestBinarySearch_Found` (поиск существующего элемента), `TestBinarySearch_NotFound` (поиск отсутствующего элемента) и `TestBinarySearch_EmptySlice` (поиск в пустом срезе). Все тесты успешно проходят (`go test ./...` — ok).",
+          "prior_used": true,
+          "retry_error": "",
+          "sh_commands": [],
+          "elapsed": 6.514750003814697,
+          "transcript": [
+            {
+              "step": 1,
+              "content": "",
+              "finish": "tool_calls",
+              "calls": [
+                "write_file"
+              ],
+              "calls_detail": [
+                {
+                  "name": "write_file",
+                  "args": "{\"content\": \"package skill\\n\\nimport \\\"testing\\\"\\n\\nfunc TestBinarySearch_Found(t *testing.T) {\\n\\tnums := []int{1, 3, 5, 7, 9}\\n\\tgot := BinarySearch(nums, 5)\\n\\tif got != 2 {\\n\\t\\tt.Errorf(\\\"BinarySearch(%v, 5) = %d, want 2\\\", nums, got)\\n\\t}\\n}\\n\\nfunc TestBinarySearch_NotFound(t *testing.T) {\\n\\tnums := []int{1, 3, 5, 7, 9}\\n\\tgot := BinarySearch(nums, 4)\\n\\tif got != -1 {\\n\\t\\tt.Errorf(\\\"BinarySearch(%v, 4) = %d, want -1\\\", nums, got)\\n\\t}\\n}\\n\\nfunc TestBinarySearch_EmptySlice(t *testing.T) {\\n\\tnums := []int{}\\n\\tgot := BinarySearch(nums, 1)\\n\\tif got != -1 {\\n\\t\\tt.Errorf(\\\"BinarySearch(%v, 1) = %d, want -1\\\", nums, got)\\n\\t}\\n}\", \"path\": \"binary_search_test.go\"}",
+                  "result": "{\"ok\": true, \"result\": \"записано 579 байт в binary_search_test.go\"}"
+                }
+              ]
+            },
+            {
+              "step": 2,
+              "content": "",
+              "finish": "tool_calls",
+              "calls": [
+                "run_go"
+              ],
+              "calls_detail": [
+                {
+                  "name": "run_go",
+                  "args": "{\"args\": [\"test\", \"./...\"]}",
+                  "result": "{\"ok\": true, \"result\": \"rc=0\\nok  \\tskillbench\\t0.220s\"}"
+                }
+              ]
+            },
+            {
+              "step": 3,
+              "content": "Создан файл `binary_search_test.go` в пакете `skill` с тремя тестами: `TestBinarySearch_Found` (поиск существующего элемента), `TestBinarySearch_NotFound` (поиск отсутствующего элемента) и `TestBinarySearch_EmptySlice` (поиск в пустом срезе). Все тесты успешно проходят (`go test ./...` — ok).",
+              "finish": "stop",
+              "calls": []
+            },
+            {
+              "step": 3,
+              "finish": "text"
+            }
+          ],
+          "transcript_file": "/Users/arturoceretnyj/ai-projects/Unsloth/gguf-skill-bench/results/LATEST-2026-12-07/qwen4-35b_quick/transcripts/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002_step_prior_tests.json"
+        },
+        {
+          "id": "ru_summary",
+          "cat": "ru",
+          "difficulty": "easy",
+          "status": "ok",
+          "ok": true,
+          "score": 1.0,
+          "detail": "все проверки",
+          "checks": {
+            "cyrillic": true,
+            "sentences": true,
+            "terms": true,
+            "ru_sentences": true,
+            "no_boilerplate": true
+          },
+          "elapsed": 1.3959431648254395,
+          "finish": "stop",
+          "usage": {
+            "completion_tokens": 99,
+            "prompt_tokens": 191,
+            "total_tokens": 290,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "truncated": false,
+          "response": "Кэш — это быстрая память, расположенная между процессором и оперативной памятью, в которой хранятся копии часто используемых данных. Он делится на уровни: L1 — самый быстрый и маленький, L2 — крупнее, а L3 — общий для всех ядер. Попадание в кэш экономит десятки наносекунд, тогда как промах обходится процессору дорого. Поэтому программы с хорошей локальностью данных работают значительно быстрее.",
+          "transcript_file": "/Users/arturoceretnyj/ai-projects/Unsloth/gguf-skill-bench/results/LATEST-2026-12-07/qwen4-35b_quick/transcripts/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002_ru_summary.json"
+        }
+      ],
+      "cats": {
+        "go": 1.0,
+        "html": 1.0,
+        "agent": 1.0,
+        "needle": 1.0,
+        "struct": 1.0,
+        "tools": 1.0,
+        "plan": 0.9333333333333332,
+        "verify": 1.0,
+        "step": 1.0,
+        "ru": 1.0
+      },
+      "skill": 0.9933333333333334,
+      "go_compile": 1.0,
+      "agent": {
+        "steps": 4.0,
+        "invalid": 0
+      },
+      "plan": {
+        "first": 1.0,
+        "repair": 0.0,
+        "fallback": 0.0,
+        "disc": null
+      },
+      "speed": {
+        "error": "llama-bench не знает --override-kv — скорость не измерена",
+        "model_args": [
+          "--override-kv",
+          "tokenizer.ggml.pre=str:qwen35"
+        ],
+        "kv_unsupported": true
+      },
+      "profiles": {
+        "root": {
+          "score": 1.0,
+          "cats": {
+            "struct": 1.0,
+            "tools": 1.0,
+            "agent": null,
+            "needle": 1.0,
+            "step": null
+          },
+          "n": 3,
+          "total": 16,
+          "coverage": 0.1875
+        },
+        "auto": {
+          "score": 0.9770114942528736,
+          "cats": {
+            "plan": 0.9333333333333332,
+            "verify": 1.0,
+            "struct": 1.0,
+            "needle": 1.0
+          },
+          "n": 4,
+          "total": 17,
+          "coverage": 0.23529411764705882
+        },
+        "coder": {
+          "score": 1.0,
+          "cats": {
+            "go": 1.0,
+            "html": 1.0,
+            "agent": 1.0,
+            "step": 1.0,
+            "tools": 1.0
+          },
+          "n": 5,
+          "total": 18,
+          "coverage": 0.2777777777777778
+        },
+        "deep": {
+          "score": 1.0,
+          "cats": {
+            "needle": 1.0,
+            "agent": null,
+            "go": null
+          },
+          "n": 1,
+          "total": 11,
+          "coverage": 0.09090909090909091
+        },
+        "author": {
+          "score": 1.0,
+          "cats": {
+            "ru": 1.0,
+            "needle": 1.0,
+            "step": null
+          },
+          "n": 2,
+          "total": 11,
+          "coverage": 0.18181818181818182
+        }
+      },
+      "ctx_slot": 32768,
+      "label": "",
+      "model_key": {
+        "name": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106144,
+        "mtime": 1796410116
+      },
+      "fingerprint": "a4c37bb14bfaa6ab",
+      "completed": true,
+      "pretokenizer": "qwen4",
+      "model_args": [
+        "--override-kv",
+        "tokenizer.ggml.pre=str:qwen35"
+      ]
+    }
+  ]
+}

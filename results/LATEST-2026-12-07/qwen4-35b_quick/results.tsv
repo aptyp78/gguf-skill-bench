@@ -1,0 +1,2 @@
+model	skill	go_compile	go	html	agent	needle	struct	tools	plan	verify	step	ru	total_passed	total_checks	excluded	infra_errors	agent_steps	agent_invalid	pp_ts	tg_ts	ctx_slot	plan_first	plan_repair	plan_fallback	p_root	p_auto	p_coder	p_deep	p_author	profile	profile_score	coverage
+Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002	0.9933333333333334	1.0	1.0	1.0	1.0	1.0	1.0	1.0	0.9333333333333332	1.0	1.0	1.0	52	54	0	0	4.0	0			32768	1.0	0.0	0.0	1.0	0.9770114942528736	1.0	1.0	1.0			

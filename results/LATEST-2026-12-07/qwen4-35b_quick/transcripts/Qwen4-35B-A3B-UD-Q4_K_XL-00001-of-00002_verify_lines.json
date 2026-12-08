@@ -1,0 +1,42 @@
+{
+  "task": "verify_lines",
+  "cat": "verify",
+  "goal": "README.md exists and contains at least 30 lines.",
+  "response": "test \"$(wc -l < README.md)\" -ge 30",
+  "cmd": "test \"$(wc -l < README.md)\" -ge 30",
+  "antipatterns": [],
+  "runs": [
+    {
+      "variant": "good",
+      "rc": 0,
+      "rejected": null,
+      "out": ""
+    },
+    {
+      "variant": "bad0",
+      "rc": 1,
+      "rejected": null,
+      "out": ""
+    },
+    {
+      "variant": "bad1",
+      "rc": 1,
+      "rejected": null,
+      "out": ""
+    },
+    {
+      "variant": "bad2",
+      "rc": 2,
+      "rejected": null,
+      "out": "/bin/sh: README.md: No such file or directory\n/bin/sh: line 0: test: : integer expression expected\n"
+    }
+  ],
+  "checks": {
+    "command": true,
+    "no_mask": true,
+    "good_pass": true,
+    "reject_bad0": true,
+    "reject_bad1": true,
+    "reject_bad2": true
+  }
+}

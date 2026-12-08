@@ -1,0 +1,48 @@
+{
+  "task": "struct_person",
+  "cat": "struct",
+  "prompt": "Извлеки данные о человеке из текста: 'Меня зовут Анна, мне 32 года, я живу в Москве и работаю инженером.' Ответ — строго по схеме.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "age": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 150
+      },
+      "city": {
+        "type": "string"
+      },
+      "role": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "age",
+      "city",
+      "role"
+    ],
+    "additionalProperties": false
+  },
+  "response": "{\n  \"name\": \"Анна\",\n  \"age\": 32,\n  \"city\": \"Москва\",\n  \"role\": \"инженер\"\n}",
+  "parsed": {
+    "name": "Анна",
+    "age": 32,
+    "city": "Москва",
+    "role": "инженер"
+  },
+  "schema_errors": [],
+  "checks": {
+    "parse": true,
+    "schema": true,
+    "values": true,
+    "name": true,
+    "age": true,
+    "city": true,
+    "role": true
+  }
+}

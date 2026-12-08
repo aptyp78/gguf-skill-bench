@@ -1,0 +1,84 @@
+{
+  "task": "plan_go_func_tests",
+  "cat": "plan",
+  "prompt": "Добавь функцию BinarySearch(nums []int, target int) int в пакет search (файл binary_search.go) и тесты к ней (binary_search_test.go).",
+  "project": "dir: /tmp/proj\nstack: Go (markers: go.mod)\nsuggested verify: go build ./... && go test ./...\n",
+  "attempts": [
+    {
+      "attempt": 1,
+      "content": "{\"summary\":\"Добавить функцию BinarySearch в пакет search и тесты к ней. Сначала изучим структуру проекта, затем реализуем функцию и тесты, после чего проверим сборку и тесты.\",\"steps\":[{\"id\":\"1\",\"role\":\"researcher\",\"goal\":\"Изучи структуру проекта: просмотри go.mod, найди существующие файлы в пакете search (ls -R, cat go.mod, find . -name '*.go'). Определи имя модуля, есть ли уже пакет search, какие зависимости используются. Создай файл project-context.txt с краткой сводкой.\",\"alias\":\"qwen2.5-0.5b\",\"depends_on\":[],\"artifact\":\"project-context.txt\",\"verify\":\"test -s project-context.txt && grep -qE '.' project-context.txt\"},{\"id\":\"2\",\"role\":\"coder\",\"goal\":\"Создай файл search/binary_search.go (или binary_search.go в корне, если пакета search нет — тогда создай каталог search/). Реализуй функцию BinarySearch(nums []int, target int) int в пакете search. Функция должна: принимать отсортированный срез nums и target, возвращать индекс target с помощью бинарного поиска, возвращать -1 если элемент не найден. Добавь пакетное объявление package search и необходимые импорты.\",\"alias\":\"qwen3.8-a3b\",\"depends_on\":[\"1\"],\"artifact\":\"search/binary_search.go\",\"verify\":\"test -s search/binary_search.go && grep -qE 'func BinarySearch\\\\(nums \\\\[\\\\]int, target int\\\\) int' search/binary_search.go\"},{\"id\":\"3\",\"role\":\"coder\",\"goal\":\"Создай файл search/binary_search_test.go в пакете search. Напиши тесты TestBinarySearch с табличными тестами (table-driven tests), покрывающие: поиск в середине среза, поиск первого элемента, поиск последнего элемента, поиск отсутствующего элемента, пустой срез, один элемент, элемент не в срезе. Используй стандартный пакет testing.\",\"alias\":\"qwen3.8-a3b\",\"depends_on\":[\"2\"],\"artifact\":\"search/binary_search_test.go\",\"verify\":\"test -s search/binary_search_test.go && grep -qE 'func TestBinarySearch' search/binary_search_test.go\"},{\"id\":\"4\",\"role\":\"tester\",\"goal\":\"Запусти go build ./... и go test ./... чтобы убедиться, что код компилируется и все тесты проходят. Если есть ошибки — исправь файлы search/binary_search.go и search/binary_search_test.go до тех пор, пока сборка и тесты не пройдут.\",\"alias\":\"qwen3.8-a3b\",\"depends_on\":[\"3\"],\"artifact\":\"build-and-test-pass\",\"verify\":\"go build ./... && go test ./...\"}]}",
+      "reasoning_chars": 0,
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 590,
+        "prompt_tokens": 1434,
+        "total_tokens": 2024,
+        "prompt_tokens_details": {
+          "cached_tokens": 13
+        }
+      }
+    }
+  ],
+  "final_plan": {
+    "summary": "Добавить функцию BinarySearch в пакет search и тесты к ней. Сначала изучим структуру проекта, затем реализуем функцию и тесты, после чего проверим сборку и тесты.",
+    "steps": [
+      {
+        "id": "1",
+        "role": "researcher",
+        "goal": "Изучи структуру проекта: просмотри go.mod, найди существующие файлы в пакете search (ls -R, cat go.mod, find . -name '*.go'). Определи имя модуля, есть ли уже пакет search, какие зависимости используются. Создай файл project-context.txt с краткой сводкой.",
+        "alias": "qwen2.5-0.5b",
+        "artifact": "project-context.txt",
+        "verify": "test -s project-context.txt && grep -qE '.' project-context.txt",
+        "depends_on": []
+      },
+      {
+        "id": "2",
+        "role": "coder",
+        "goal": "Создай файл search/binary_search.go (или binary_search.go в корне, если пакета search нет — тогда создай каталог search/). Реализуй функцию BinarySearch(nums []int, target int) int в пакете search. Функция должна: принимать отсортированный срез nums и target, возвращать индекс target с помощью бинарного поиска, возвращать -1 если элемент не найден. Добавь пакетное объявление package search и необходимые импорты.",
+        "alias": "qwen3.8-a3b",
+        "artifact": "search/binary_search.go",
+        "verify": "test -s search/binary_search.go && grep -qE 'func BinarySearch\\(nums \\[\\]int, target int\\) int' search/binary_search.go",
+        "depends_on": [
+          "1"
+        ]
+      },
+      {
+        "id": "3",
+        "role": "coder",
+        "goal": "Создай файл search/binary_search_test.go в пакете search. Напиши тесты TestBinarySearch с табличными тестами (table-driven tests), покрывающие: поиск в середине среза, поиск первого элемента, поиск последнего элемента, поиск отсутствующего элемента, пустой срез, один элемент, элемент не в срезе. Используй стандартный пакет testing.",
+        "alias": "qwen3.8-a3b",
+        "artifact": "search/binary_search_test.go",
+        "verify": "test -s search/binary_search_test.go && grep -qE 'func TestBinarySearch' search/binary_search_test.go",
+        "depends_on": [
+          "2"
+        ]
+      },
+      {
+        "id": "4",
+        "role": "tester",
+        "goal": "Запусти go build ./... и go test ./... чтобы убедиться, что код компилируется и все тесты проходят. Если есть ошибки — исправь файлы search/binary_search.go и search/binary_search_test.go до тех пор, пока сборка и тесты не пройдут.",
+        "alias": "qwen3.8-a3b",
+        "artifact": "build-and-test-pass",
+        "verify": "go build ./... && go test ./...",
+        "depends_on": [
+          "3"
+        ]
+      }
+    ]
+  },
+  "last_error": null,
+  "preflight": [],
+  "verify_disc_runs": [],
+  "checks": {
+    "parse": true,
+    "schema": true,
+    "preflight": true,
+    "content_alive": true,
+    "min_steps": true,
+    "chain": true,
+    "artifacts": false,
+    "toolchain": true,
+    "grouping": true,
+    "verify_disc": false
+  }
+}

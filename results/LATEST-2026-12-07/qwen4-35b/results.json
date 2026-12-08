@@ -1,0 +1,245 @@
+{
+  "version": "1.3",
+  "script_sha": "f4d5f0ac0f1bf1cb",
+  "config": {
+    "port": 8080,
+    "server_args": [
+      "-c",
+      "32768",
+      "--parallel",
+      "1",
+      "--reasoning",
+      "off"
+    ],
+    "profile": "",
+    "runner_config": "/Users/arturoceretnyj/.config/llama-runner/config.json",
+    "quick": false,
+    "model_dirs": [
+      "/Users/arturoceretnyj/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL"
+    ],
+    "go": "/opt/homebrew/bin/go",
+    "gocache": "/Users/arturoceretnyj/.cache/gguf_skill_bench/gocache",
+    "race_available": true,
+    "ngl_ladder": [
+      999,
+      64,
+      48,
+      40,
+      32,
+      24,
+      16,
+      8,
+      0
+    ],
+    "seed": 1234,
+    "temperature": 0.0,
+    "reasoning": "off",
+    "reasoning_budget": "",
+    "reasoning_extra_tokens": 0,
+    "bench_bin": "/Users/arturoceretnyj/.unsloth/llama.cpp/build/bin/llama-bench",
+    "bench_pp": 512,
+    "bench_tg": 128,
+    "bench_reps": 2,
+    "bench_args": [],
+    "env": {
+      "timestamp": "2026-12-07T21:31:02+03:00",
+      "argv": [
+        "./gguf_skill_bench.py",
+        "/Users/arturoceretnyj/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL",
+        "--server-bin",
+        "/Users/arturoceretnyj/.unsloth/llama.cpp/build/bin/llama-server",
+        "--bench-bin",
+        "/Users/arturoceretnyj/.unsloth/llama.cpp/build/bin/llama-bench",
+        "--server-args",
+        "-c 32768 --parallel 1 --reasoning off",
+        "--results-dir",
+        "results/LATEST-2026-12-07/qwen4-35b",
+        "--verbose-fails"
+      ],
+      "script_version": "1.3",
+      "python": "3.9.6",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "cpu_threads": 18,
+      "go_version": "go version go1.27.4 darwin/arm64",
+      "server_bin": "/Users/arturoceretnyj/.unsloth/llama.cpp/build/bin/llama-server",
+      "server_version": "version: 1.1.1-dev (build 13042, commit 68f578885)\nbuilt with AppleClang 21.0.0.21000101 for Darwin arm64 (Compiled by the Unsloth team)",
+      "server_argv": [
+        "/Users/arturoceretnyj/.unsloth/llama.cpp/build/bin/llama-server",
+        "-m",
+        "<model.gguf>",
+        "--port",
+        "8080",
+        "--no-webui",
+        "--alias",
+        "<name>",
+        "-c",
+        "32768",
+        "--parallel",
+        "1",
+        "--reasoning",
+        "off"
+      ],
+      "bench_bin": "/Users/arturoceretnyj/.unsloth/llama.cpp/build/bin/llama-bench",
+      "runner_config": "/Users/arturoceretnyj/.config/llama-runner/config.json",
+      "profile": "",
+      "gpu": "",
+      "driver": "",
+      "script_sha": "f4d5f0ac0f1bf1cb",
+      "git_sha": "8d1779a7cddaf6b30a0e7a79fce8e2b7501fe9f0",
+      "git_dirty": "1"
+    },
+    "version": "1.3",
+    "runner_pin": "1.11.4"
+  },
+  "models": [
+    {
+      "name": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002",
+      "path": "/Users/arturoceretnyj/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "tasks": [
+        {
+          "id": "go_hello",
+          "cat": "go",
+          "difficulty": "easy",
+          "status": "ok",
+          "ok": true,
+          "score": 1.0,
+          "detail": "1/1 тестов",
+          "checks": {
+            "TestFive": "pass"
+          },
+          "code": "package skill\n\nfunc Five() int {\n\treturn 5\n}",
+          "extract_diag": "извлечено: сырой текст от 'package'",
+          "race": false,
+          "data_race": false,
+          "compiled": true,
+          "elapsed": 0.3366260528564453,
+          "response": "package skill\n\nfunc Five() int {\n\treturn 5\n}",
+          "reasoning_chars": 0,
+          "finish": "stop",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 99,
+            "total_tokens": 114,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "truncated": false,
+          "retried_truncation": false,
+          "attempts": 1,
+          "token_budget": 400
+        }
+      ],
+      "cats": {
+        "go": 1.0,
+        "html": null,
+        "agent": null,
+        "needle": null,
+        "struct": null,
+        "tools": null,
+        "plan": null,
+        "verify": null,
+        "step": null,
+        "ru": null
+      },
+      "skill": 1.0,
+      "go_compile": 1.0,
+      "agent": {
+        "steps": null,
+        "invalid": null
+      },
+      "plan": {
+        "first": null,
+        "repair": null,
+        "fallback": null,
+        "disc": null
+      },
+      "speed": {
+        "error": "llama-bench не знает --override-kv — скорость не измерена",
+        "model_args": [
+          "--override-kv",
+          "tokenizer.ggml.pre=str:qwen35"
+        ],
+        "kv_unsupported": true
+      },
+      "profiles": {
+        "root": {
+          "score": null,
+          "cats": {
+            "struct": null,
+            "tools": null,
+            "agent": null,
+            "needle": null,
+            "step": null
+          },
+          "n": 0,
+          "total": 16,
+          "coverage": 0.0
+        },
+        "auto": {
+          "score": null,
+          "cats": {
+            "plan": null,
+            "verify": null,
+            "struct": null,
+            "needle": null
+          },
+          "n": 0,
+          "total": 17,
+          "coverage": 0.0
+        },
+        "coder": {
+          "score": 1.0,
+          "cats": {
+            "go": 1.0,
+            "html": null,
+            "agent": null,
+            "step": null,
+            "tools": null
+          },
+          "n": 1,
+          "total": 18,
+          "coverage": 0.05555555555555555
+        },
+        "deep": {
+          "score": null,
+          "cats": {
+            "needle": null,
+            "agent": null,
+            "go": null
+          },
+          "n": 0,
+          "total": 11,
+          "coverage": 0.0
+        },
+        "author": {
+          "score": null,
+          "cats": {
+            "ru": null,
+            "needle": null,
+            "step": null
+          },
+          "n": 0,
+          "total": 11,
+          "coverage": 0.0
+        }
+      },
+      "ctx_slot": 32768,
+      "label": "",
+      "model_key": {
+        "name": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106144,
+        "mtime": 1796410116
+      },
+      "fingerprint": "1a27d4b476111b98",
+      "completed": false,
+      "pretokenizer": "qwen4",
+      "model_args": [
+        "--override-kv",
+        "tokenizer.ggml.pre=str:qwen35"
+      ],
+      "interrupted": true
+    }
+  ]
+}

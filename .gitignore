@@ -14,3 +14,10 @@ env/
 # Local results / caches created by the bench
 skill_results/
 *.log
+
+# Рабочие песочницы прогонов (не артефакты) и go-телеметрия
+results/**/skills_*/
+**/Library/Application Support/go/
+
+# Песочничный shim (симлинки на системные бинарники)
+results/**/.shim/
